@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data export</title>
+<body dir="rtl" style="font-family:sans-serif;text-align:center;padding:30px 16px;background:#f4f7f4">
+<h3 id="t" style="color:#1b5e20">ڈیٹا بھیجا جا رہا ہے…</h3><div id="m" style="line-height:2;color:#333"></div>
+<script>
+/* (c) 2026 Salman Herbal Clinic. READ-ONLY exporter: it only reads this browser's saved data and hands it to the allow-listed new address. Nothing is changed or deleted here. */
+(function(){
+var ALLOW=['https://salman-clinic-app.healthface6.workers.dev'];
+function say(t,m){document.getElementById('t').textContent=t;document.getElementById('m').textContent=m||''}
+function idbDump(name,stores){return new Promise(function(res){var out={};try{var r=indexedDB.open(name);r.onerror=function(){res(out)};r.onupgradeneeded=function(){try{r.transaction.abort()}catch(e){}};
+ r.onsuccess=function(){var d=r.result,names=[].slice.call(d.objectStoreNames).filter(function(s){return !stores||stores.indexOf(s)>=0});if(!names.length){d.close();return res(out)}
+  var t=d.transaction(names),n=names.length;names.forEach(function(s){var q=t.objectStore(s).getAll();q.onsuccess=function(){out[s]=q.result;if(--n===0){d.close();res(out)}};q.onerror=function(){out[s]=[];if(--n===0){d.close();res(out)}}})}}catch(e){res(out)}})}
+var q=new URLSearchParams(location.search),to=q.get('to'),nonce=q.get('n')||'';
+if(!window.opener||ALLOW.indexOf(to)<0){say('یہ صفحہ براہِ راست نہیں کھولا جا سکتا','ڈیٹا منتقل کرنے کے لیے نئی ایپ سے بٹن دبائیں۔');return}
+Promise.all([idbDump('clinic-mobile',['patients','visits','sms','meds','diets','kv']),idbDump('clinic-reports',['r'])]).then(function(a){
+ var ls={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^upd-|^migr/.test(k))continue;ls[k]=localStorage.getItem(k)}}catch(e){}
+ var p={t:'shc-migrate',n:nonce,v:1,at:Date.now(),db:a[0],rp:a[1],ls:ls};
+ var cnt=['patients','visits','meds','diets'].map(function(s){return s+':'+((p.db[s]||[]).length)}).join(' ');
+ window.addEventListener('message',function(e){if(e.origin===to&&e.data&&e.data.t==='shc-ack'&&e.data.n===nonce){say('✓ ڈیٹا منتقل ہو گیا','یہ کھڑکی بند کر دیں۔');setTimeout(function(){try{window.close()}catch(x){}},1200)}});
+ window.opener.postMessage(p,to);say('ڈیٹا بھیج دیا گیا…','انتظار کریں ('+cnt+')');
+}).catch(function(e){say('خرابی','ڈیٹا نہیں پڑھا جا سکا')});
+})();
+</script>
